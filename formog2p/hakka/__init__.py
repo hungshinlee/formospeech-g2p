@@ -6,6 +6,8 @@
 
 from .g2p import (
     MARKERS as PUNCTUATIONS,
+)
+from .g2p import (
     G2PResult,
     apply_variant_map,
     clear_tokenizer_cache,
@@ -13,10 +15,12 @@ from .g2p import (
     get_cached_tokenizers,
     get_pronunciation,
     init_tokenizer,
-    normalize_text as normalize,
     run_jieba,
     segment_with_pronunciation,
     text_to_pronunciation,
+)
+from .g2p import (
+    normalize_text as normalize,
 )
 
 __all__ = [
