@@ -30,8 +30,8 @@ jieba.re_han_default = re.compile(
 
 # 模組路徑
 MODULE_DIR = Path(__file__).parent
-LEXICON_DIR = MODULE_DIR.parent.parent / "lexicon"
-SHARE_DIR = MODULE_DIR.parent.parent / "share"
+LEXICON_DIR = MODULE_DIR.parent / "lexicon"
+SHARE_DIR = MODULE_DIR.parent / "share"
 
 # 語言類型
 LangGroupType = Literal[
