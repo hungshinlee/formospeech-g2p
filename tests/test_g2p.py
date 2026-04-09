@@ -198,6 +198,31 @@ class TestTokenization:
         assert "落水" in words
         assert "ABC" in words
 
+    def test_run_jieba_uses_only_dialect_lexicon(self):
+        """Test tokenization does not fall back to jieba's default dictionary."""
+        words, oovs = run_jieba("為著維護公共利益，保護國民个康健", "hak_hl")
+
+        assert words == [
+            "為著",
+            "維護",
+            "公共",
+            "利益",
+            "，",
+            "保護",
+            "國民",
+            "个",
+            "康健",
+        ]
+        assert oovs == []
+
+    def test_run_jieba_include_eng_uses_separate_cache(self):
+        """Test English lexicon still loads after caching a non-English tokenizer."""
+        run_jieba("天公", "hak_sx", include_eng=False)
+        words, oovs = run_jieba("天公HELLO", "hak_sx", include_eng=True)
+
+        assert words == ["天公", "HELLO"]
+        assert oovs == []
+
 
 # =============================================================================
 # Pronunciation Lookup Tests

@@ -7,7 +7,7 @@
 ## 功能特色
 
 - **G2P 轉換**：將文字轉換為 IPA 或拼音發音序列
-- **智慧斷詞**：使用 Jieba 搭配各腔調專屬詞典
+- **智慧斷詞**：使用 Jieba 搭配各腔調專屬詞典斷詞，不混用預設中文詞典
 - **異體字正規化**：自動將異體字轉換為標準字
 - **中英混合支援**：可選擇性加入英文發音
 - **擴展漢字支援**：完整支援臺灣客語常用的 CJK 擴展字集與私用區造字
@@ -71,7 +71,7 @@ if result.has_unknown:
 
 ### G2P 轉換（發音字串）
 ```python
-# 若需要純字串輸出，可使用 G2PResult.pronunciations 
+# 若需要純字串輸出，可使用 G2PResult.pronunciations
 # 或使用 text_to_pronunciation
 from formog2p.hakka import text_to_pronunciation
 

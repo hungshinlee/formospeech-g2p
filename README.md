@@ -7,7 +7,7 @@ Grapheme-to-Phoneme (G2P) Toolkit for Taiwanese Languages
 ## Features
 
 - **G2P Conversion**: Convert text to IPA or Pinyin pronunciation sequences
-- **Smart Tokenization**: Jieba-based segmentation with dialect-specific dictionaries
+- **Smart Tokenization**: Jieba-based segmentation using only dialect-specific lexicons, without mixing in the default Chinese dictionary
 - **Variant Character Normalization**: Automatic conversion of variant characters to standard forms
 - **Mixed Chinese-English Support**: Optional English pronunciation integration
 - **Extended CJK Support**: Full support for CJK Extension B–H and Private Use Area characters commonly used in Taiwanese languages

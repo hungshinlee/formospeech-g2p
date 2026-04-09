@@ -59,8 +59,12 @@ MARKERS = {"，", "。", "？", "！"}
 MARKER_HALF_TO_FULL = {",": "，", "?": "？", "!": "！", ".": "。"}
 
 
-_tokenizers: dict[str, jieba.Tokenizer] = {}
-_lexicons: dict[str, dict[str, list[str]]] = {}
+LexiconCacheKey = tuple[str, bool]
+TokenizerCacheKey = tuple[str, PronunciationType, bool]
+
+
+_tokenizers: dict[TokenizerCacheKey, jieba.Tokenizer] = {}
+_lexicons: dict[LexiconCacheKey, dict[str, dict[str, list[str]]]] = {}
 _variant_map: dict[str, str] | None = None
 
 # 正規化使用的 Regex Pattern
@@ -113,16 +117,41 @@ def _load_lexicon(
     return lexicon
 
 
+def _get_lexicon_cache_key(lang_group: str, include_eng: bool) -> LexiconCacheKey:
+    return lang_group, include_eng
+
+
 def _get_lexicon(
     lang_group: str,
     include_eng: bool = False,
 ) -> dict[str, dict[str, list[str]]]:
-    if lang_group in _lexicons:
-        return _lexicons[lang_group]
+    cache_key = _get_lexicon_cache_key(lang_group, include_eng)
+    if cache_key in _lexicons:
+        return _lexicons[cache_key]
 
-    _lexicons[lang_group] = _load_lexicon(lang_group, include_eng)
+    _lexicons[cache_key] = _load_lexicon(lang_group, include_eng)
 
-    return _lexicons[lang_group]
+    return _lexicons[cache_key]
+
+
+def _build_lexicon_tokenizer(lexical_dict: dict[str, list[str]]) -> jieba.Tokenizer:
+    tokenizer = jieba.Tokenizer()
+    # Skip jieba's default Chinese dictionary and use only the project lexicon.
+    tokenizer.initialized = True
+
+    for word in lexical_dict.keys():
+        freq = len(word) * 10000
+        tokenizer.add_word(word, freq=freq)
+
+    return tokenizer
+
+
+def _get_tokenizer_cache_key(
+    lang_group: str,
+    pronunciation_type: PronunciationType,
+    include_eng: bool,
+) -> TokenizerCacheKey:
+    return lang_group, pronunciation_type, include_eng
 
 
 def _get_tokenizer(
@@ -135,17 +164,14 @@ def _get_tokenizer(
             f"不支援的語言: {lang_group}\n支援的語言: {', '.join(LANG_GROUPS)}"
         )
 
-    if lang_group not in _tokenizers:
-        tokenizer = jieba.Tokenizer()
-
+    cache_key = _get_tokenizer_cache_key(lang_group, pronunciation_type, include_eng)
+    if cache_key not in _tokenizers:
         lexicon = _get_lexicon(lang_group, include_eng)
-        for word in lexicon[pronunciation_type].keys():
-            freq = len(word) * 10000
-            tokenizer.add_word(word, freq=freq)
+        tokenizer = _build_lexicon_tokenizer(lexicon[pronunciation_type])
 
-        _tokenizers[lang_group] = tokenizer
+        _tokenizers[cache_key] = tokenizer
 
-    return _tokenizers[lang_group]
+    return _tokenizers[cache_key]
 
 
 def init_tokenizer(
@@ -164,7 +190,7 @@ def clear_tokenizer_cache() -> None:
 
 
 def get_cached_tokenizers() -> list[str]:
-    return list(_tokenizers.keys())
+    return list(dict.fromkeys(lang_group for lang_group, _, _ in _tokenizers))
 
 
 def run_jieba(
@@ -174,10 +200,6 @@ def run_jieba(
     return_oovs: bool = True,
     include_eng: bool = False,
 ) -> tuple[list[str], list[str]]:
-    # 自動初始化 Tokenizer
-    if lang_group not in _tokenizers:
-        _get_tokenizer(lang_group, pronunciation_type, include_eng)
-
     tokenizer = _get_tokenizer(
         lang_group, pronunciation_type=pronunciation_type, include_eng=include_eng
     )
